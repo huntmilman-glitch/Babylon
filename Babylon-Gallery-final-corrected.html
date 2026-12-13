@@ -1,0 +1,957 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Babylon Gallery</title>
+
+<meta name="description" content="Babylon Gallery is an experimental gallery of mathematically generated images. Explore rooms and search by name, photo or address.">
+<meta property="og:title" content="Babylon Gallery">
+<meta property="og:description" content="An experimental gallery of mathematically generated images.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_US">
+<meta name="theme-color" content="#eae5d9">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1KEAbj+BxiAoy270hIBoCSRFCgdHp9EID3VF32gRVnU='; style-src 'sha256-ZEeyG+kgkFRN42A3NqcG2XeiUBaVDTaGt63lrBsgu+w='; img-src 'self' blob: data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3QgeD0iMyIgeT0iMyIgd2lkdGg9IjU4IiBoZWlnaHQ9IjU4IiBmaWxsPSIjYjg4ODI5IiBzdHJva2U9IiM2OTQ0MmMiIHN0cm9rZS13aWR0aD0iMyIvPjxyZWN0IHg9IjkiIHk9IjkiIHdpZHRoPSI0NiIgaGVpZ2h0PSI0NiIgZmlsbD0iI2U2Y2U4NiIgc3Ryb2tlPSIjNjk0NDJjIi8+PHJlY3QgeD0iMTUiIHk9IjE1IiB3aWR0aD0iMzQiIGhlaWdodD0iMzQiIGZpbGw9IiMyNjI1MWYiLz48L3N2Zz4K" type="image/svg+xml">
+<style>
+:root {
+  color-scheme:light;
+  --bg:#eae5d9;
+  --ink:#26251f;
+  --line:#aaa294;
+  --paper:#f3eee3;
+  --accent:#69442c;
+  --red:#8c3027;
+  --frame:#514338;
+  --control-height:38px;
+  --gap:6px;
+  --panel-width:320px;
+  --content-width:1120px;
+  --picture-width:520px;
+  --focus-width:2px;
+  --font:Arial,sans-serif;
+  --control-border:#82796b
+}
+
+* {
+  box-sizing:border-box
+}
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font:14px/1.45 var(--font)
+}
+
+main {
+  max-width:var(--content-width);
+  margin:auto;
+  padding:20px 30px 24px
+}
+.masthead {
+  margin:0 0 24px;
+  padding-bottom:12px;
+  border-bottom:1px solid var(--line)
+}
+.masthead h1 {
+  font:500 27px/1.15 var(--font);
+  letter-spacing:0;
+  margin:0
+}
+.layout {
+  display:grid;
+  grid-template-columns:minmax(0,var(--panel-width)) minmax(0,1fr);
+  gap:clamp(28px,5vw,68px);
+  align-items:start
+}
+.panel {
+  min-width:0
+}
+
+button,input,textarea {
+  font:inherit;
+  border-radius:0;
+  color:inherit
+}
+button {
+  cursor:pointer;
+  background:transparent;
+  border:1px solid var(--line);
+  padding:8px 10px;
+  min-height:var(--control-height)
+}
+button.primary,button.active {
+  background:var(--ink);
+  color:var(--paper);
+  border-color:var(--ink)
+}
+button:focus-visible,input:focus-visible,textarea:focus-visible,.drop:focus-visible {
+  outline:2px solid var(--accent);
+  outline-offset:2px
+}
+
+.quality,.tabs {
+  display:flex
+}
+.quality button,.tabs button {
+  flex:1;
+  min-width:0;
+  text-align:center
+}
+.quality small {
+  display:block;
+  font-size:11px;
+  opacity:.85
+}
+.quality button+button,.tabs button+button {
+  border-left:0
+}
+.tabs {
+  margin-bottom:10px
+}
+.tabs button {
+  font-size:12px;
+  padding:8px 3px
+}
+.search-tools {
+  margin-top:22px;
+  padding-top:16px;
+  border-top:1px solid var(--line)
+}
+
+input,textarea {
+  width:100%;
+  border:1px solid var(--line);
+  background:var(--paper);
+  padding:10px 12px;
+  min-width:0
+}
+textarea {
+  resize:vertical;
+  min-height:68px;
+  overflow-wrap:anywhere
+}
+.actions {
+  display:flex;
+  gap:var(--gap);
+  flex-wrap:wrap;
+  margin-top:8px
+}
+.actions button {
+  flex:1
+}
+.name-row {
+  display:flex;
+  gap:var(--gap)
+}
+.name-row input {
+  flex:1;
+  width:0
+}
+.name-row button {
+  flex:none
+}
+
+.drop {
+  border:1px dashed var(--line);
+  min-height:90px;
+  display:grid;
+  place-items:center;
+  text-align:center;
+  padding:12px;
+  cursor:pointer;
+  background:var(--paper)
+}
+.drop.drag {
+  outline:2px solid var(--accent)
+}
+.drop strong {
+  font:normal 14px var(--font)
+}
+[hidden] {
+  display:none!important
+}
+
+.preview {
+  display:flex;
+  justify-content:center;
+  align-items:flex-start
+}
+.picture-frame {
+  position:relative;
+  box-sizing:border-box;
+  width:min(100%,var(--picture-width),max(1px,calc(100vh - 126px)));
+  width:min(100%,var(--picture-width),max(1px,calc(100dvh - 126px)));
+  padding:24px;
+  background:linear-gradient(135deg,#6f5118 0%,#b88829 10%,#f0dd9a 20%,#c49637 31%,#845f1d 43%,#d0a647 57%,#f4e3aa 70%,#bc8d31 82%,#6f5118 100%);
+  border:1px solid #6e4f14;
+  overflow:hidden
+}
+.picture-frame::before {
+  content:"";
+  position:absolute;
+  inset:6px;
+  border:2px solid rgba(255,244,211,.7);
+  outline:1px solid #997025;
+  outline-offset:-5px;
+  background:linear-gradient(90deg,rgba(86,61,12,.12),rgba(255,241,196,.12),rgba(86,61,12,.12));
+  pointer-events:none
+}
+.picture-frame::after {
+  content:"";
+  position:absolute;
+  inset:15px;
+  border:1px solid #826019;
+  outline:1px solid rgba(255,239,189,.85);
+  outline-offset:3px;
+  pointer-events:none
+}
+.picture-frame canvas {
+  display:block;
+  width:100%;
+  height:auto;
+  aspect-ratio:1;
+  background:#000;
+  border:1px solid #6a582d
+}
+canvas.low {
+  image-rendering:pixelated
+}
+
+.navigation {
+  display:grid;
+  grid-template-columns:42px minmax(0,1fr) 42px;
+  gap:var(--gap);
+  margin-top:10px
+}
+.navigation button {
+  min-width:0;
+  padding:8px 4px
+}
+.navigation .arrow {
+  display:grid;
+  place-items:center;
+  line-height:1
+}
+.navigation .arrow svg {
+  display:block;
+  pointer-events:none
+}
+.result-controls {
+  margin-top:22px;
+  padding-top:16px;
+  border-top:1px solid var(--line)
+}
+.result-title {
+  display:none
+}
+.address {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  border:1px solid var(--line);
+  padding:5px 6px 5px 9px;
+  background:var(--paper)
+}
+#addressPreview {
+  flex:1;
+  min-width:0;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  font-size:12px;
+  color:#5e5a50
+}
+.address button {
+  font-size:12px;
+  padding:5px 8px;
+  min-height:29px;
+  white-space:nowrap
+}
+.notice {
+  font-size:13px;
+  color:var(--accent);
+  margin-top:8px;
+  overflow-wrap:anywhere
+}
+.notice:empty {
+  display:none
+}
+.notice.error {
+  color:var(--red)
+}
+.sr {
+  position:absolute;
+  width:1px;
+  height:1px;
+  overflow:hidden;
+  clip:rect(0,0,0,0)
+}
+
+@media(max-width:720px) {
+  main {
+  padding:16px
+}
+.masthead {
+  margin-bottom:18px
+}
+.masthead h1 {
+  font-size:26px
+}
+.layout {
+  grid-template-columns:1fr;
+  gap:24px
+}
+.search-tools,.result-controls {
+  margin-top:16px;
+  padding-top:12px
+}
+.picture-frame {
+  width:min(100%,var(--picture-width));
+  padding:18px
+}
+
+}
+
+@media(min-width:721px) and (max-height:520px) {
+  main {
+  padding-top:10px;
+  padding-bottom:10px
+}
+.masthead {
+  margin-bottom:12px;
+  padding-bottom:8px
+}
+.masthead h1 {
+  font-size:24px
+}
+.picture-frame {
+  width:min(100%,500px,max(1px,calc(100dvh - 88px)));
+  padding:16px
+}
+.search-tools,.result-controls {
+  margin-top:12px;
+  padding-top:10px
+}
+
+}
+
+
+/* Interaction states; the original resting palette and geometry are retained. */
+.drop { width: 100%; }
+.sr { white-space: nowrap; clip-path: inset(50%); }
+button:disabled { cursor: not-allowed; opacity: .65; }
+button, input, textarea, .address, .drop { border-color: var(--control-border); }
+button.active, button.primary { border-color: var(--ink); }
+@media (hover: hover) {
+  button:not(:disabled):hover { box-shadow: inset 0 0 0 1px currentColor; }
+}
+button:not(:disabled):active { filter: brightness(.92); }
+@media (prefers-reduced-motion: no-preference) {
+  button { transition: box-shadow 100ms ease, filter 100ms ease; }
+}
+@media (max-width: 720px) {
+  button { min-height: 44px; }
+  .address button { min-height: 36px; }
+  input, textarea { font-size: 16px; }
+}
+@media (min-width: 721px) and (max-height: 240px) {
+  .picture-frame { width: min(100%, 240px); }
+}
+.noscript { padding: 16px; }
+
+/* Compact information button and native accessible modal. */
+.info-controls { margin-top: 16px; }
+.info-button { display: flex; justify-content: center; align-items: center; gap: 7px; width: 100%; }
+.info-button svg, .info-close svg { flex: none; }
+.project-info {
+  width: min(520px, calc(100% - 32px));
+  max-width: none;
+  max-height: calc(100% - 32px);
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 22px 24px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--control-border);
+  box-shadow: 0 12px 40px rgba(38,37,31,.18);
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.project-info::backdrop { background: rgba(38,37,31,.38); }
+.info-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 14px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.project-info h2 { margin: 0; font-size: 19px; font-weight: 500; }
+.info-close { display: grid; place-items: center; flex: none; width: 38px; min-height: 38px; padding: 0; border-color: transparent; }
+.project-info p { margin: 0 0 12px; }
+.project-info p:last-child { margin-bottom: 0; }
+.project-info a { color: var(--accent); text-underline-offset: 3px; }
+.project-info a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+@media (max-width: 720px) {
+  .info-controls { margin-top: 12px; }
+  .project-info { padding: 16px; }
+  .info-close { width: 44px; min-height: 44px; }
+}
+</style>
+</head>
+<body>
+<main>
+<header class="masthead">
+<h1>Babylon Gallery</h1>
+</header>
+<div class="layout">
+<section class="panel" aria-label="Controls">
+<div class="quality" role="group" aria-label="Resolution">
+<button id="ql" class="active" aria-pressed="true">Low<small>64 × 64</small>
+</button>
+<button id="qh" aria-pressed="false">High<small>512 × 512</small>
+</button>
+</div>
+<div class="navigation">
+<button id="prevImage" class="arrow notranslate" translate="no" type="button" aria-label="Previous image" title="Previous image"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
+<button id="newRandom">Random room</button>
+<button id="nextImage" class="arrow notranslate" translate="no" type="button" aria-label="Next image" title="Next image"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+</div>
+<div class="search-tools">
+<div class="tabs" role="group" aria-label="Search method">
+<button class="active" data-tab="name" aria-pressed="true">By name</button>
+<button data-tab="photo" aria-pressed="false">By photo</button>
+<button data-tab="address" aria-pressed="false">By address</button>
+</div>
+<form id="nameForm">
+<label class="sr" for="nameInput">Name</label>
+<div class="name-row">
+<input id="nameInput" maxlength="500" placeholder="Name" autocomplete="off">
+<button class="primary" type="submit">Find</button>
+</div>
+</form>
+<div id="photoForm" hidden>
+<button type="button" class="drop" id="drop">
+<strong>Choose or drop a photo</strong>
+</button>
+<input id="file" type="file" accept="image/*" hidden>
+</div>
+<form id="addressForm" hidden>
+<label class="sr" for="addressInput">Full address</label>
+<textarea id="addressInput" maxlength="2000000" placeholder="Image address" spellcheck="false">
+</textarea>
+<div class="actions">
+<button class="primary" type="submit">Open address</button>
+<button type="button" id="importAddress">Import TXT</button>
+</div>
+<input id="addressFile" type="file" accept=".txt,text/plain" hidden>
+</form>
+<div id="status" class="notice" role="status" aria-live="polite">
+</div>
+</div>
+<div class="result-controls">
+<h2 class="sr" id="resultName">Random room</h2>
+<div class="address">
+<span aria-live="off" id="addressPreview" aria-label="Mathematical address">
+</span>
+<button id="copyAddress">Copy</button>
+</div>
+<div class="actions">
+<button id="downloadImage">Download PNG</button>
+<button id="downloadAddress">Address TXT</button>
+</div>
+</div>
+<div class="info-controls">
+<button id="openInfo" type="button" class="info-button" aria-haspopup="dialog" aria-controls="projectInfo"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5"/><circle cx="12" cy="7.5" r=".8" fill="currentColor" stroke="none"/></svg><span>Info</span></button>
+</div>
+</section>
+<section class="panel preview" aria-label="Image">
+<div class="picture-frame">
+<canvas id="view" role="img" width="64" height="64" aria-label="Generated image">Your browser does not support Canvas.</canvas>
+</div>
+</section>
+
+</div>
+</main>
+<dialog id="projectInfo" class="project-info" aria-labelledby="project-info-title">
+<header class="info-header">
+<h2 id="project-info-title">About the project</h2>
+<button id="closeInfo" class="info-close" type="button" aria-label="Close information" autofocus><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+</header>
+<p>Babylon Gallery is a virtual gallery that mathematically addresses every possible combination of RGB pixels at resolutions of 64 × 64 and 512 × 512. Images are not stored on a server; they are generated mathematically in your browser.</p>
+<p>Searching by name generates a reproducible image. Searching by photo creates an address for its pixels after resizing. A saved address lets you reopen the same image. Photos are processed locally.</p>
+<p class="project-credit">An independent project inspired by <a href="https://babelia.libraryofbabel.info/" target="_blank" rel="noopener noreferrer">Babel Image Archives</a> by Jonathan Basile and the short story “The Library of Babel” by Jorge Luis Borges. Not affiliated with the original project.</p>
+</dialog>
+<noscript>
+<p class="noscript">JavaScript must be enabled to use the gallery.</p>
+</noscript>
+<script>
+(() => {
+'use strict';
+/** @typedef {'L'|'H'} Quality */
+const S = Object.freeze({ L: 64, H: 512 });
+const seedEncoder = new TextEncoder();
+const ROOM_MASK = (1n << 128n) - 1n;
+
+function normalized(value) {
+  return value.trim().normalize('NFKC').toLocaleLowerCase('en');
+}
+
+// BV1 compatibility: do not change the hash or PRNG without a new version.
+function seededRGB(seed, n) {
+  let h = 2166136261;
+  for (const b of seedEncoder.encode(seed)) h = Math.imul(h ^ b, 16777619) >>> 0;
+  const rgb = new Uint8Array(n * n * 3);
+  for (let i = 0; i < rgb.length; i++) {
+    h = (h + 0x6D2B79F5) | 0;
+    let t = Math.imul(h ^ (h >>> 15), 1 | h);
+    t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
+    rgb[i] = (t ^ (t >>> 14)) >>> 24;
+  }
+  return rgb;
+}
+
+function randomSeed() {
+  const words = crypto.getRandomValues(new Uint32Array(4));
+  return 'random:' + Array.from(words, x => x.toString(16).padStart(8, '0')).join('');
+}
+
+function adjacentSeed(seed, delta) {
+  if (!/^random:[0-9a-f]{32}$/.test(seed)) return null;
+  const id = (BigInt('0x' + seed.slice(7)) + BigInt(delta)) & ROOM_MASK;
+  return 'random:' + id.toString(16).padStart(32, '0');
+}
+
+function adjacentRGB(source, delta) {
+  const rgb = source.slice();
+  let carry = 0;
+  for (let i = rgb.length - 1; i >= 0; i--) {
+    const step = [73, 113, 151][i % 3];
+    const value = rgb[i] + delta * step + carry;
+    rgb[i] = value & 255;
+    carry = Math.floor(value / 256);
+  }
+  return rgb;
+}
+
+
+const MAX_PHOTO_BYTES = 40 * 1024 * 1024;
+const MAX_PHOTO_PIXELS = 40_000_000;
+
+function canvas(n) {
+  const c = document.createElement('canvas');
+  c.width = c.height = n;
+  return c;
+}
+
+function context(c) {
+  const ctx = c.getContext('2d', { alpha: false });
+  if (!ctx) throw new Error('Canvas is unavailable in this browser');
+  return ctx;
+}
+
+function rgbToCanvas(rgb, n) {
+  const c = canvas(n), x = context(c), im = x.createImageData(n, n);
+  for (let i = 0, j = 0; i < rgb.length; i += 3, j += 4) {
+    im.data[j] = rgb[i]; im.data[j + 1] = rgb[i + 1];
+    im.data[j + 2] = rgb[i + 2]; im.data[j + 3] = 255;
+  }
+  x.putImageData(im, 0, 0);
+  return c;
+}
+
+function getRGB(c) {
+  const data = context(c).getImageData(0, 0, c.width, c.height).data;
+  const out = new Uint8Array(c.width * c.height * 3);
+  for (let i = 0, j = 0; i < data.length; i += 4, j += 3) {
+    out[j] = data[i]; out[j + 1] = data[i + 1]; out[j + 2] = data[i + 2];
+  }
+  return out;
+}
+
+function scale(c, n, smooth = true) {
+  const dest = canvas(n), x = context(dest);
+  x.imageSmoothingEnabled = smooth;
+  x.imageSmoothingQuality = 'high';
+  x.drawImage(c, 0, 0, n, n);
+  return dest;
+}
+
+function fit(img, n) {
+  const c = canvas(n), x = context(c);
+  x.fillStyle = '#101010';
+  x.fillRect(0, 0, n, n);
+  const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+  const ratio = Math.min(n / w, n / h);
+  const dw = Math.max(1, Math.round(w * ratio)), dh = Math.max(1, Math.round(h * ratio));
+  x.imageSmoothingQuality = 'high';
+  x.drawImage(img, Math.floor((n - dw) / 2), Math.floor((n - dh) / 2), dw, dh);
+  return c;
+}
+
+async function decodePhoto(file) {
+  if (!file.size) throw new Error('File is empty');
+  if (file.size > MAX_PHOTO_BYTES) throw new Error('File exceeds the 40 MB limit');
+  // Images are decoded only in an image context, never inserted as HTML.
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    img.src = url;
+    try { await img.decode(); }
+    catch { throw new Error('This browser does not support the format; try PNG or JPEG'); }
+    if (!img.naturalWidth || !img.naturalHeight) throw new Error('Image is empty');
+    if (img.naturalWidth * img.naturalHeight > MAX_PHOTO_PIXELS) {
+      throw new Error('Image exceeds 40 megapixels');
+    }
+    return { H: fit(img, S.H), L: fit(img, S.L) };
+  } finally { URL.revokeObjectURL(url); }
+}
+
+function png(c) {
+  return new Promise((resolve, reject) => c.toBlob(blob => {
+    if (blob) resolve(blob); else reject(new Error('Could not create PNG'));
+  }, 'image/png'));
+}
+
+function saveFile(blob, name) {
+  const url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = name;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+
+const PREFIX = 'BV1';
+const MAX_ADDRESS_INPUT = 2_000_000;
+const encoder = new TextEncoder();
+const decoder = new TextDecoder('utf-8', { fatal: true });
+
+function b64(bytes) {
+  if (bytes.toBase64) return bytes.toBase64({ alphabet: 'base64url', omitPadding: true });
+  let str = '';
+  for (let i = 0; i < bytes.length; i += 16384) str += String.fromCharCode(...bytes.subarray(i, i + 16384));
+  return btoa(str).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function unb64(value) {
+  if (!/^[A-Za-z0-9_-]+$/.test(value) || value.length % 4 === 1) throw new Error('Invalid address');
+  if (Uint8Array.fromBase64) return Uint8Array.fromBase64(value, { alphabet: 'base64url' });
+  return Uint8Array.from(atob(value.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+}
+
+async function pack(rgb) {
+  if (!globalThis.CompressionStream) return null;
+  try {
+    return new Uint8Array(await new Response(new Blob([rgb]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer());
+  } catch { return null; }
+}
+
+async function unpack(data, limit) {
+  if (!globalThis.DecompressionStream) throw new Error('This browser does not support compressed addresses');
+  const reader = new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate')).getReader();
+  const result = new Uint8Array(limit);
+  let offset = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (offset + value.length > limit) throw new Error('Address exceeds the image size');
+      result.set(value, offset); offset += value.length;
+    }
+  } catch (error) {
+    try { await reader.cancel(); } catch { /* Original error takes precedence. */ }
+    throw error;
+  } finally { reader.releaseLock(); }
+  if (offset !== limit) throw new Error('Image size does not match the address');
+  return result;
+}
+
+function encodeSeed(seed, q) {
+  return `${PREFIX}-${q}-S-${b64(encoder.encode(seed))}`;
+}
+
+async function encodeRGB(raw, q) {
+  if (raw.length !== S[q] ** 2 * 3) throw new Error('Data size does not match the resolution');
+  if (!raw.some(v => v !== 0)) return '0'.repeat(raw.length * 2);
+  const packed = await pack(raw);
+  const use = packed && packed.length < raw.length;
+  return `${PREFIX}-${q}-${use ? 'Z' : 'R'}-${b64(use ? packed : raw)}`;
+}
+
+async function decodeAddress(input) {
+  if (input.length > MAX_ADDRESS_INPUT) throw new Error('Address is too long');
+  const s = input.replace(/\s/g, '');
+  if (s.length > S.H ** 2 * 6) throw new Error('Address is too long');
+  const hexQ = s.length === S.L ** 2 * 6 ? 'L' : s.length === S.H ** 2 * 6 ? 'H' : null;
+  if (hexQ && /^[0-9a-f]+$/i.test(s)) {
+    const rgb = new Uint8Array(S[hexQ] ** 2 * 3);
+    if (Uint8Array.fromHex) rgb.set(Uint8Array.fromHex(s));
+    else for (let i = 0; i < rgb.length; i++) rgb[i] = parseInt(s.slice(i * 2, i * 2 + 2), 16);
+    return { q: hexQ, kind: 'raw', rgb, address: s.toLowerCase() };
+  }
+  const match = /^BV1-([LH])-([SRZ])-([A-Za-z0-9_-]+)$/.exec(s);
+  if (!match) throw new Error('Expected a full hexadecimal or BV1 address');
+  const [, q, type, body] = match;
+  const length = S[q] ** 2 * 3;
+  if (type === 'S' && body.length > 5334) throw new Error('Name is too long');
+  const raw = unb64(body);
+  if (type === 'S') {
+    if (raw.length > 4000) throw new Error('Name is too long');
+    let seed;
+    try { seed = decoder.decode(raw); } catch { throw new Error('Invalid name encoding'); }
+    return { q, kind: 'seed', seed, address: s };
+  }
+  let rgb;
+  try { rgb = type === 'Z' ? await unpack(raw, length) : raw; }
+  catch (error) { throw new Error('Could not decode compressed address: ' + error.message); }
+  if (rgb.length !== length) throw new Error('Data size does not match the resolution');
+  return { q, kind: 'raw', rgb, address: s };
+}
+
+
+function record(data) { return { ...data, addresses: {}, pending: {} }; }
+function seedRecord(name, seed) { return record({ name, kind: 'seed', seed }); }
+function randomRecord() { return seedRecord('Random room', randomSeed()); }
+function photoRecord(images, name) { return record({ name, kind: 'photo', ...images }); }
+function rawRecord(rgb, q, name = 'Image from address') {
+  return record({ name, kind: 'raw', native: q, raw: rgb, [q]: rgbToCanvas(rgb, S[q]) });
+}
+
+function firstRecord() {
+  const rec = rawRecord(new Uint8Array(S.H ** 2 * 3), 'H', 'First room');
+  rec.addresses.L = '0'.repeat(S.L ** 2 * 6);
+  rec.addresses.H = '0'.repeat(S.H ** 2 * 6);
+  return rec;
+}
+
+function getCanvas(rec, q) {
+  if (rec[q]) return rec[q];
+  if (rec.kind === 'seed') {
+    if (!rec.H) rec.H = rgbToCanvas(seededRGB(rec.seed, S.H), S.H);
+    return q === 'H' ? rec.H : (rec.L = scale(rec.H, S.L, false));
+  }
+  return (rec[q] = scale(rec[rec.native], S[q], q === 'L'));
+}
+
+function getAddress(rec, q) {
+  if (rec.addresses[q]) return Promise.resolve(rec.addresses[q]);
+  if (rec.pending[q]) return rec.pending[q];
+  if (rec.kind === 'seed') return Promise.resolve(rec.addresses[q] = encodeSeed(rec.seed, q));
+  const raw = rec.native === q && rec.raw ? rec.raw : getRGB(getCanvas(rec, q));
+  const task = encodeRGB(raw, q).then(value => rec.addresses[q] = value);
+  rec.pending[q] = task;
+  task.then(() => delete rec.pending[q], () => delete rec.pending[q]);
+  return task;
+}
+
+async function openRecord(input) {
+  const data = await decodeAddress(input);
+  const rec = data.kind === 'seed'
+    ? seedRecord(data.seed.startsWith('name:') ? data.seed.slice(5) : 'Image from address', data.seed)
+    : rawRecord(data.rgb, data.q);
+  rec.addresses[data.q] = data.address;
+  return { rec, q: data.q };
+}
+
+function neighborRecord(current, q, delta) {
+  const next = current.kind === 'seed' ? adjacentSeed(current.seed, delta) : null;
+  if (next) return seedRecord('Random room', next);
+  const base = current.native === q && current.raw ? current.raw : getRGB(getCanvas(current, q));
+  // Photo neighbors keep the generic 'Random room' label because their pixels differ from the source file.
+  return rawRecord(adjacentRGB(base, delta), q, 'Random room');
+}
+
+
+const $ = id => document.getElementById(id);
+const infoDialog = $('projectInfo');
+const infoButton = $('openInfo');
+infoButton.addEventListener('click', () => { if (!infoDialog.open) infoDialog.showModal(); });
+$('closeInfo').addEventListener('click', () => infoDialog.close());
+infoDialog.addEventListener('close', () => infoButton.focus());
+const view = $('view');
+const ctx = context(view);
+let quality = 'L', current = null, operation = 0, display = 0, idle = null;
+let busy = false;
+
+function status(message = '', error = false) {
+  $('status').textContent = message;
+  $('status').classList.toggle('error', error);
+}
+function start(message = '') {
+  const token = ++operation;
+  busy = Boolean(message);
+  status(message);
+  return token;
+}
+function finish(token, message = '', error = false) {
+  if (token !== operation) return;
+  busy = false;
+  status(message, error);
+}
+function errorMessage(error) { return error instanceof Error ? error.message : 'Unknown error'; }
+function cancelPreview() {
+  if (!idle) return;
+  if (idle.kind === 'idle') cancelIdleCallback(idle.id); else clearTimeout(idle.id);
+  idle = null;
+}
+function render() {
+  if (!current) return;
+  const token = ++display, rec = current, q = quality, n = S[q];
+  if (view.width !== n || view.height !== n) view.width = view.height = n;
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(getCanvas(rec, q), 0, 0);
+  view.classList.toggle('low', q === 'L');
+  view.setAttribute('aria-label', `${rec.name}, ${n} × ${n}`);
+  $('resultName').textContent = rec.name;
+  cancelPreview();
+  const preview = $('addressPreview');
+  function update() {
+    idle = null;
+    if (token !== display) return;
+    getAddress(rec, q).then(address => {
+      if (token === display) preview.textContent = address.length > 100 ? address.slice(0, 100) + '…' : address;
+    }).catch(() => { if (token === display) preview.textContent = 'Address error'; });
+  }
+  if (rec.kind === 'seed' || rec.addresses[q]) update();
+  else {
+    preview.textContent = `${PREFIX}-${q}…`;
+    idle = globalThis.requestIdleCallback
+      ? { kind: 'idle', id: requestIdleCallback(update, { timeout: 350 }) }
+      : { kind: 'timer', id: setTimeout(update, 40) };
+  }
+}
+function show(rec, q = quality) {
+  current = rec; quality = q;
+  for (const k of ['L', 'H']) {
+    const button = $(k === 'L' ? 'ql' : 'qh');
+    button.classList.toggle('active', k === q);
+    button.setAttribute('aria-pressed', String(k === q));
+  }
+  render();
+}
+function tab(name, cancel = true) {
+  if (cancel) start();
+  for (const button of document.querySelectorAll('[data-tab]')) {
+    const active = button.dataset.tab === name;
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-pressed', String(active));
+  }
+  for (const [id, key] of [['nameForm', 'name'], ['photoForm', 'photo'], ['addressForm', 'address']]) {
+    $(id).hidden = key !== name;
+  }
+}
+function changeQuality(q) {
+  // A quality choice is an explicit new action; an older import must not overwrite it.
+  start();
+  if (q !== quality) show(current, q);
+}
+$('ql').onclick = () => changeQuality('L');
+$('qh').onclick = () => changeQuality('H');
+for (const button of document.querySelectorAll('[data-tab]')) button.onclick = () => tab(button.dataset.tab);
+$('nameForm').onsubmit = event => {
+  event.preventDefault();
+  const token = start(), name = $('nameInput').value.trim();
+  if (!name) return finish(token, 'Enter a name', true);
+  show(seedRecord(name, 'name:' + normalized(name)));
+};
+$('newRandom').onclick = () => { start(); show(randomRecord()); };
+function neighbor(delta) { start(); show(neighborRecord(current, quality, delta)); }
+$('prevImage').onclick = () => neighbor(-1);
+$('nextImage').onclick = () => neighbor(1);
+document.addEventListener('keydown', event => {
+  if (infoDialog.open || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.isComposing || event.target.closest?.('input,textarea,select,[contenteditable=true]')) return;
+  if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+    event.preventDefault(); neighbor(event.key === 'ArrowLeft' ? -1 : 1);
+  }
+});
+async function handlePhoto(file) {
+  if (!file) return;
+  tab('photo', false);
+  const token = start('Loading image…');
+  try {
+    const images = await decodePhoto(file);
+    if (token !== operation) return;
+    show(photoRecord(images, file.name || 'Pasted photo'));
+    finish(token);
+  } catch (error) { finish(token, errorMessage(error), true); }
+}
+$('file').onchange = event => {
+  const file = event.target.files[0]; event.target.value = ''; void handlePhoto(file);
+};
+// Prevent file navigation without stopping events from reaching the upload zone.
+for (const name of ['dragover', 'drop']) {
+  document.addEventListener(name, event => {
+    if (event.dataTransfer?.types.includes('Files')) event.preventDefault();
+  });
+}
+
+const drop = $('drop');
+drop.onclick = () => $('file').click();
+for (const name of ['dragenter', 'dragover']) drop.addEventListener(name, event => { event.preventDefault(); drop.classList.add('drag'); });
+for (const name of ['dragleave', 'drop']) drop.addEventListener(name, event => { event.preventDefault(); drop.classList.remove('drag'); });
+drop.addEventListener('drop', event => void handlePhoto(event.dataTransfer.files[0]));
+document.addEventListener('paste', event => {
+  if (infoDialog.open) return;
+  const file = Array.from(event.clipboardData?.items || []).find(item => item.kind === 'file' && item.type.startsWith('image/'))?.getAsFile();
+  if (file) { event.preventDefault(); void handlePhoto(file); }
+});
+async function openAddress(input, token = start('Reading address…')) {
+  try {
+    const { rec, q } = await openRecord(input);
+    if (token !== operation) return;
+    show(rec, q); finish(token);
+  } catch (error) { finish(token, errorMessage(error), true); }
+}
+$('addressForm').onsubmit = event => { event.preventDefault(); void openAddress($('addressInput').value); };
+$('importAddress').onclick = () => $('addressFile').click();
+$('addressFile').onchange = async event => {
+  const file = event.target.files[0]; event.target.value = '';
+  if (!file) return;
+  const token = start('Reading file…');
+  if (file.size > MAX_ADDRESS_INPUT) return finish(token, 'Address file is too large', true);
+  try {
+    const input = await file.text();
+    if (token !== operation) return;
+    $('addressInput').value = input;
+    await openAddress(input, token);
+  } catch (error) { finish(token, errorMessage(error), true); }
+};
+function exportAction(id, action) {
+  const button = $(id);
+  button.onclick = async () => {
+    const rec = current, q = quality, token = operation, shown = display;
+    if (button.disabled || !rec) return;
+    button.disabled = true;
+    button.setAttribute('aria-busy', 'true');
+    try { await action(rec, q, () => token === operation && shown === display && !busy); }
+    catch (error) { if (token === operation && shown === display && !busy) status(errorMessage(error), true); }
+    finally { button.disabled = false; button.removeAttribute('aria-busy'); }
+  };
+}
+exportAction('copyAddress', async (rec, q, isCurrent) => {
+  const address = await getAddress(rec, q);
+  try {
+    await navigator.clipboard.writeText(address);
+    if (isCurrent()) status('Address copied');
+  } catch {
+    if (!isCurrent()) return;
+    tab('address', false);
+    $('addressInput').value = address;
+    $('addressInput').focus(); $('addressInput').select();
+    status('Copy the selected address manually or download the TXT file');
+  }
+});
+exportAction('downloadImage', async (rec, q, isCurrent) => {
+  saveFile(await png(getCanvas(rec, q)), `babel-${q}-${S[q]}.png`);
+  if (isCurrent()) status('PNG ready');
+});
+exportAction('downloadAddress', async (rec, q, isCurrent) => {
+  const address = await getAddress(rec, q);
+  saveFile(new Blob([address], { type: 'text/plain;charset=utf-8' }), `babel-${q}-address.txt`);
+  if (isCurrent()) status('TXT ready');
+});
+show(firstRecord());
+
+})();
+</script>
+</body>
+</html>

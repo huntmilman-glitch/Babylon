@@ -4,6 +4,10 @@ Explore mathematically addressed RGB images in a browser. Start in the black fir
 
 Search by name for a reproducible image. Choose, drop, or paste a photo to fit it into the frame. Copy an address or export it to TXT to reopen the same pixels later. PNG export saves the image at the selected resolution. A photo address contains or encodes its pixels, so sharing it also shares the image.
 
+## Standalone HTML
+
+Download [Babylon-Gallery-final-corrected.html](./Babylon-Gallery-final-corrected.html) using **Download raw file** on GitHub and open it directly in a browser. This edition includes the styles, scripts and favicon in one file.
+
 ## Run locally
 
 From the repository root, run:
