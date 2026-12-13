@@ -15,6 +15,17 @@
       property="og:description"
       content="An experimental gallery of mathematically generated images."
     />
+    <meta
+      property="og:url"
+      content="https://huntmilman-glitch.github.io/Babylon/"
+    />
+    <meta property="og:site_name" content="Babylon Gallery" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Babylon Gallery" />
+    <meta
+      name="twitter:description"
+      content="Explore RGB images by name, local photo or mathematical address."
+    />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="en_US" />
     <meta name="theme-color" content="#eae5d9" />
@@ -91,52 +102,96 @@
             </button>
           </div>
           <div class="search-tools">
-            <div class="tabs" role="group" aria-label="Search method">
-              <button class="active" data-tab="name" aria-pressed="true">
+            <div class="tabs" role="tablist" aria-label="Search method">
+              <button
+                class="active"
+                id="nameTab"
+                data-tab="name"
+                role="tab"
+                aria-selected="true"
+                aria-controls="nameForm"
+                tabindex="0"
+              >
                 By name
               </button>
-              <button data-tab="photo" aria-pressed="false">By photo</button>
-              <button data-tab="address" aria-pressed="false">
+              <button
+                id="photoTab"
+                data-tab="photo"
+                role="tab"
+                aria-selected="false"
+                aria-controls="photoForm"
+                tabindex="-1"
+              >
+                By photo
+              </button>
+              <button
+                id="addressTab"
+                data-tab="address"
+                role="tab"
+                aria-selected="false"
+                aria-controls="addressForm"
+                tabindex="-1"
+              >
                 By address
               </button>
             </div>
-            <form id="nameForm">
-              <label class="sr" for="nameInput">Name</label>
-              <div class="name-row">
-                <input
-                  id="nameInput"
-                  maxlength="500"
-                  placeholder="Name"
-                  autocomplete="off"
-                />
-                <button class="primary" type="submit">Find</button>
-              </div>
-            </form>
-            <div id="photoForm" hidden>
+            <div id="nameForm" role="tabpanel" aria-labelledby="nameTab">
+              <form>
+                <label class="sr" for="nameInput">Name</label>
+                <div class="name-row">
+                  <input
+                    id="nameInput"
+                    maxlength="500"
+                    placeholder="Name"
+                    autocomplete="off"
+                  />
+                  <button class="primary" type="submit">Find</button>
+                </div>
+              </form>
+            </div>
+            <div
+              id="photoForm"
+              role="tabpanel"
+              aria-labelledby="photoTab"
+              hidden
+            >
               <button type="button" class="drop" id="drop">
                 <strong>Choose or drop a photo</strong>
+                <small>PNG, JPEG, WebP · up to 40 MB · processed locally</small>
               </button>
-              <input id="file" type="file" accept="image/*" hidden />
-            </div>
-            <form id="addressForm" hidden>
-              <label class="sr" for="addressInput">Full address</label>
-              <textarea
-                id="addressInput"
-                maxlength="2000000"
-                placeholder="Image address"
-                spellcheck="false"
-              ></textarea>
-              <div class="actions">
-                <button class="primary" type="submit">Open address</button>
-                <button type="button" id="importAddress">Import TXT</button>
-              </div>
               <input
-                id="addressFile"
+                id="file"
                 type="file"
-                accept=".txt,text/plain"
+                accept="image/png,image/jpeg,image/webp"
                 hidden
               />
-            </form>
+            </div>
+            <div
+              id="addressForm"
+              role="tabpanel"
+              aria-labelledby="addressTab"
+              hidden
+            >
+              <form>
+                <label class="sr" for="addressInput">Full address</label>
+                <textarea
+                  id="addressInput"
+                  maxlength="2000000"
+                  placeholder="Image address"
+                  spellcheck="false"
+                ></textarea>
+                <div class="actions">
+                  <button class="primary" type="submit">Open address</button>
+                  <button type="button" id="importAddress">Import TXT</button>
+                </div>
+                <input
+                  id="addressFile"
+                  type="file"
+                  accept=".txt,text/plain"
+                  hidden
+                />
+              </form>
+            </div>
             <div
               id="status"
               class="notice"
@@ -160,6 +215,8 @@
               <button id="downloadAddress">Address TXT</button>
             </div>
           </div>
+          <div class="notice" role="status" id="encoding"></div>
+          <div class="notice" role="status" id="confirmation"></div>
           <div class="info-controls">
             <button
               id="openInfo"
@@ -234,15 +291,19 @@
         </button>
       </header>
       <p>
-        Babylon Gallery is a virtual gallery that mathematically addresses every
-        possible combination of RGB pixels at resolutions of 64 × 64 and 512 ×
-        512. Images are not stored on a server; they are generated
-        mathematically in your browser.
+        Each pixel has three color channels with 256 values each. A square grid
+        of side N has 256<sup>3N²</sup> possible images, where N is 64 or 512.
       </p>
       <p>
-        Searching by name generates a reproducible image. Searching by photo
-        creates an address for its pixels after resizing. A saved address lets
-        you reopen the same image. Photos are processed locally.
+        A BV1 address specifies the resolution (L or H). A seed (S) generates a
+        reproducible 512 × 512 grid. Low resolution samples that grid without
+        smoothing. Names are normalized before generation.
+      </p>
+      <p>
+        Photos are fitted locally to each grid. Raw (R) and losslessly
+        compressed (Z) addresses store the RGB bytes in row order. Hexadecimal
+        addresses use six digits per pixel. Sharing a photo address shares its
+        resized pixels.
       </p>
       <p class="project-credit">
         An independent project inspired by

@@ -484,3 +484,10 @@ button:not(:disabled):active {
     min-height: 44px;
   }
 }
+.drop small {
+  color: #5e5a50;
+  font-size: 12px;
+}
+#confirmation {
+  font-weight: 600;
+}

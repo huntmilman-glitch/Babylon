@@ -68,6 +68,17 @@ export async function decodePhoto(file) {
   if (!file.size) throw new Error("File is empty");
   if (file.size > MAX_PHOTO_BYTES)
     throw new Error("File exceeds the 40 MB limit");
+  const header = new Uint8Array(await file.slice(0, 12).arrayBuffer());
+  const matches = (bytes, offset = 0) =>
+    bytes.every((byte, i) => header[offset + i] === byte);
+  const isPNG = matches([137, 80, 78, 71, 13, 10, 26, 10]);
+  const isJPEG = matches([255, 216, 255]);
+  const isWebP = matches([82, 73, 70, 70]) && matches([87, 69, 66, 80], 8);
+  if (!isPNG && !isJPEG && !isWebP) {
+    throw new Error(
+      "Unsupported or damaged image. Choose a PNG, JPEG or WebP file.",
+    );
+  }
   // Images are decoded only in an image context, never inserted as HTML.
   const url = URL.createObjectURL(file);
   try {
@@ -77,7 +88,7 @@ export async function decodePhoto(file) {
       await img.decode();
     } catch {
       throw new Error(
-        "This browser does not support the format; try PNG or JPEG",
+        "Cannot decode this image. Try another PNG, JPEG or WebP file.",
       );
     }
     if (!img.naturalWidth || !img.naturalHeight)

@@ -6,10 +6,10 @@ import {
   adjacentRGB,
 } from "./generation.js";
 import { rgbToCanvas, getRGB, scale } from "./images.js";
-import { encodeSeed, encodeRGB, decodeAddress } from "./addresses.js";
+import { encodeRGB, decodeAddress, yieldToBrowser } from "./addresses.js";
 
 function record(data) {
-  return { ...data, addresses: {}, pending: {} };
+  return { ...data, addresses: {} };
 }
 export function seedRecord(name, seed) {
   return record({ name, kind: "seed", seed });
@@ -45,22 +45,15 @@ export function getCanvas(rec, q) {
   }
   return (rec[q] = scale(rec[rec.native], S[q], q === "L"));
 }
-
-export function getAddress(rec, q) {
-  if (rec.addresses[q]) return Promise.resolve(rec.addresses[q]);
-  if (rec.pending[q]) return rec.pending[q];
-  if (rec.kind === "seed")
-    return Promise.resolve((rec.addresses[q] = encodeSeed(rec.seed, q)));
+export async function encodeFrame(rec, q, signal) {
+  if (q === "H") await yieldToBrowser();
+  signal.throwIfAborted();
   const raw = rec.native === q && rec.raw ? rec.raw : getRGB(getCanvas(rec, q));
-  const task = encodeRGB(raw, q).then((value) => (rec.addresses[q] = value));
-  rec.pending[q] = task;
-  task.then(
-    () => delete rec.pending[q],
-    () => delete rec.pending[q],
-  );
-  return task;
+  const address = await encodeRGB(raw, q, signal);
+  signal.throwIfAborted();
+  rec.addresses[q] = address;
+  return address;
 }
-
 export async function openRecord(input) {
   const data = await decodeAddress(input);
   const rec =
@@ -68,7 +61,9 @@ export async function openRecord(input) {
       ? seedRecord(
           data.seed.startsWith("name:")
             ? data.seed.slice(5)
-            : "Image from address",
+            : /^random:[0-9a-f]{32}$/.test(data.seed)
+              ? "Random room"
+              : "Image from address",
           data.seed,
         )
       : rawRecord(data.rgb, data.q);
@@ -84,6 +79,5 @@ export function neighborRecord(current, q, delta) {
     current.native === q && current.raw
       ? current.raw
       : getRGB(getCanvas(current, q));
-  // Photo neighbors keep the generic 'Random room' label because their pixels differ from the source file.
-  return rawRecord(adjacentRGB(base, delta), q, "Random room");
+  return rawRecord(adjacentRGB(base, delta), q, "Adjacent frame");
 }

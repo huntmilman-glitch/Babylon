@@ -1,19 +1,52 @@
 import { S } from "./resolutions.js";
 import { normalized } from "./generation.js";
 import { context, decodePhoto, png, saveFile } from "./images.js";
-import { PREFIX, MAX_ADDRESS_INPUT } from "./addresses.js";
+import { PREFIX, MAX_ADDRESS_INPUT, encodeSeed } from "./addresses.js";
 import {
   seedRecord,
   randomRecord,
   photoRecord,
   firstRecord,
   getCanvas,
-  getAddress,
+  encodeFrame,
   openRecord,
   neighborRecord,
 } from "./rooms.js";
 
+// Preview, Copy and TXT share one job for the displayed frame.
+let encodingJob = null;
+
+function clearEncoding() {
+  if (!encodingJob) return;
+  clearTimeout(encodingJob.timer);
+  $("encoding").textContent = "";
+  encodingJob = null;
+}
+async function getAddress(rec, q) {
+  if (rec !== current || q !== quality)
+    throw new DOMException("Frame changed", "AbortError");
+  if (rec.addresses[q]) return rec.addresses[q];
+  if (rec.kind === "seed") {
+    rec.addresses[q] = encodeSeed(rec.seed, q);
+    return rec.addresses[q];
+  }
+  if (encodingJob) return encodingJob.task;
+
+  const controller = new AbortController();
+  const job = { controller, timer: null };
+  encodingJob = job;
+  if (q === "H") {
+    job.timer = setTimeout(() => {
+      if (encodingJob === job) $("encoding").textContent = "Encoding address…";
+    }, 100);
+  }
+  job.task = encodeFrame(rec, q, controller.signal).finally(() => {
+    if (encodingJob === job) clearEncoding();
+  });
+  return job.task;
+}
 const $ = (id) => document.getElementById(id);
+$("addressInput").maxLength = MAX_ADDRESS_INPUT;
 const infoDialog = $("projectInfo");
 const infoButton = $("openInfo");
 infoButton.addEventListener("click", () => {
@@ -30,7 +63,14 @@ let quality = "L",
   idle = null;
 let busy = false;
 
+let confirmationTimer;
+function confirmExport(message = "") {
+  clearTimeout(confirmationTimer);
+  $("confirmation").textContent = message;
+  if (message) confirmationTimer = setTimeout(() => confirmExport(), 3500);
+}
 function status(message = "", error = false) {
+  confirmExport();
   $("status").textContent = message;
   $("status").classList.toggle("error", error);
 }
@@ -67,6 +107,9 @@ function render() {
   view.setAttribute("aria-label", `${rec.name}, ${n} × ${n}`);
   $("resultName").textContent = rec.name;
   cancelPreview();
+  encodingJob?.controller.abort();
+  clearEncoding();
+  confirmExport();
   const preview = $("addressPreview");
   function update() {
     idle = null;
@@ -77,12 +120,16 @@ function render() {
           preview.textContent =
             address.length > 100 ? address.slice(0, 100) + "…" : address;
       })
-      .catch(() => {
-        if (token === display) preview.textContent = "Address error";
+      .catch((error) => {
+        if (token !== display) return;
+        preview.textContent =
+          error?.name === "AbortError" ? "Encoding cancelled" : "Address error";
       });
   }
-  if (rec.kind === "seed" || rec.addresses[q]) update();
-  else {
+  if (rec.kind === "seed" || rec.addresses[q]) {
+    preview.textContent = "";
+    update();
+  } else {
     preview.textContent = `${PREFIX}-${q}…`;
     idle = globalThis.requestIdleCallback
       ? { kind: "idle", id: requestIdleCallback(update, { timeout: 350 }) }
@@ -99,12 +146,14 @@ function show(rec, q = quality) {
   }
   render();
 }
+const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
 function tab(name, cancel = true) {
   if (cancel) start();
-  for (const button of document.querySelectorAll("[data-tab]")) {
+  for (const button of tabs) {
     const active = button.dataset.tab === name;
     button.classList.toggle("active", active);
-    button.setAttribute("aria-pressed", String(active));
+    button.setAttribute("aria-selected", String(active));
+    button.tabIndex = active ? 0 : -1;
   }
   for (const [id, key] of [
     ["nameForm", "name"],
@@ -114,6 +163,31 @@ function tab(name, cancel = true) {
     $(id).hidden = key !== name;
   }
 }
+document
+  .querySelector('[role="tablist"]')
+  .addEventListener("keydown", (event) => {
+    if (
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.isComposing
+    )
+      return;
+    const index = tabs.indexOf(event.target);
+    if (index < 0) return;
+    const destinations = {
+      ArrowLeft: (index + tabs.length - 1) % tabs.length,
+      ArrowRight: (index + 1) % tabs.length,
+      Home: 0,
+      End: tabs.length - 1,
+    };
+    const next = tabs[destinations[event.key]];
+    if (!next) return;
+    event.preventDefault();
+    tab(next.dataset.tab);
+    next.focus();
+  });
 function changeQuality(q) {
   // A quality choice is an explicit new action; an older import must not overwrite it.
   start();
@@ -121,14 +195,19 @@ function changeQuality(q) {
 }
 $("ql").onclick = () => changeQuality("L");
 $("qh").onclick = () => changeQuality("H");
-for (const button of document.querySelectorAll("[data-tab]"))
-  button.onclick = () => tab(button.dataset.tab);
-$("nameForm").onsubmit = (event) => {
+for (const button of tabs) button.onclick = () => tab(button.dataset.tab);
+$("nameForm").querySelector("form").onsubmit = (event) => {
   event.preventDefault();
   const token = start(),
     name = $("nameInput").value.trim();
   if (!name) return finish(token, "Enter a name", true);
-  show(seedRecord(name, "name:" + normalized(name)));
+  const rec = seedRecord(name, "name:" + normalized(name));
+  try {
+    rec.addresses[quality] = encodeSeed(rec.seed, quality);
+  } catch (error) {
+    return finish(token, errorMessage(error), true);
+  }
+  show(rec);
 };
 $("newRandom").onclick = () => {
   start();
@@ -141,6 +220,7 @@ function neighbor(delta) {
 $("prevImage").onclick = () => neighbor(-1);
 $("nextImage").onclick = () => neighbor(1);
 document.addEventListener("keydown", (event) => {
+  if (event.target.closest?.('[role="tablist"]')) return;
   if (
     infoDialog.open ||
     event.defaultPrevented ||
@@ -200,9 +280,8 @@ drop.addEventListener(
 );
 document.addEventListener("paste", (event) => {
   if (infoDialog.open) return;
-  const file = Array.from(event.clipboardData?.items || [])
-    .find((item) => item.kind === "file" && item.type.startsWith("image/"))
-    ?.getAsFile();
+  const files = Array.from(event.clipboardData?.files || []);
+  const file = files.find((item) => item.type.startsWith("image/")) || files[0];
   if (file) {
     event.preventDefault();
     void handlePhoto(file);
@@ -218,7 +297,7 @@ async function openAddress(input, token = start("Reading address…")) {
     finish(token, errorMessage(error), true);
   }
 }
-$("addressForm").onsubmit = (event) => {
+$("addressForm").querySelector("form").onsubmit = (event) => {
   event.preventDefault();
   void openAddress($("addressInput").value);
 };
@@ -246,7 +325,7 @@ function exportAction(id, action) {
       q = quality,
       token = operation,
       shown = display;
-    if (button.disabled || !rec) return;
+    if (button.disabled || !rec || busy) return;
     button.disabled = true;
     button.setAttribute("aria-busy", "true");
     try {
@@ -256,8 +335,14 @@ function exportAction(id, action) {
         () => token === operation && shown === display && !busy,
       );
     } catch (error) {
-      if (token === operation && shown === display && !busy)
+      if (
+        error?.name !== "AbortError" &&
+        token === operation &&
+        shown === display &&
+        !busy
+      ) {
         status(errorMessage(error), true);
+      }
     } finally {
       button.disabled = false;
       button.removeAttribute("aria-busy");
@@ -267,8 +352,9 @@ function exportAction(id, action) {
 exportAction("copyAddress", async (rec, q, isCurrent) => {
   const address = await getAddress(rec, q);
   try {
+    if (!isCurrent()) return;
     await navigator.clipboard.writeText(address);
-    if (isCurrent()) status("Address copied");
+    if (isCurrent()) confirmExport("Address copied");
   } catch {
     if (!isCurrent()) return;
     tab("address", false);
@@ -280,7 +366,7 @@ exportAction("copyAddress", async (rec, q, isCurrent) => {
 });
 exportAction("downloadImage", async (rec, q, isCurrent) => {
   saveFile(await png(getCanvas(rec, q)), `babel-${q}-${S[q]}.png`);
-  if (isCurrent()) status("PNG ready");
+  if (isCurrent()) confirmExport("PNG download started");
 });
 exportAction("downloadAddress", async (rec, q, isCurrent) => {
   const address = await getAddress(rec, q);
@@ -288,6 +374,6 @@ exportAction("downloadAddress", async (rec, q, isCurrent) => {
     new Blob([address], { type: "text/plain;charset=utf-8" }),
     `babel-${q}-address.txt`,
   );
-  if (isCurrent()) status("TXT ready");
+  if (isCurrent()) confirmExport("TXT download started");
 });
 show(firstRecord());
