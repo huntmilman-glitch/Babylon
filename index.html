@@ -61,7 +61,7 @@ SOFTWARE.
     <meta name="referrer" content="no-referrer" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'sha256-gu18Q9NEfyAo0ZldK6QPOcRl8u6ebuaCHwaNW+wEYX4='; style-src 'sha256-31fIiczVK2ZqzCyO6jW98eoukc+wAKRZZ6QXnI1qX6Y='; img-src 'self' blob: data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+      content="default-src 'none'; script-src 'sha256-6gcSsregQ+2kk9N7XuLmPtTW/Z/r3eg6jwS1MyXsKuM='; style-src 'sha256-31fIiczVK2ZqzCyO6jW98eoukc+wAKRZZ6QXnI1qX6Y='; img-src 'self' blob: data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
     />
     <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3QgeD0iMyIgeT0iMyIgd2lkdGg9IjU4IiBoZWlnaHQ9IjU4IiBmaWxsPSIjYjg4ODI5IiBzdHJva2U9IiM2OTQ0MmMiIHN0cm9rZS13aWR0aD0iMyIvPjxyZWN0IHg9IjkiIHk9IjkiIHdpZHRoPSI0NiIgaGVpZ2h0PSI0NiIgZmlsbD0iI2U2Y2U4NiIgc3Ryb2tlPSIjNjk0NDJjIi8+PHJlY3QgeD0iMTUiIHk9IjE1IiB3aWR0aD0iMzQiIGhlaWdodD0iMzQiIGZpbGw9IiMyNjI1MWYiLz48L3N2Zz4K" type="image/svg+xml" />
     <style>
@@ -852,6 +852,7 @@ button:not(:disabled):active {
 (() => {
 const S = Object.freeze({ L: 64, H: 512 });
 
+// Image generation: turn seeds into pixels and move between frames.
 const seedEncoder = new TextEncoder();
 const ROOM_MASK = (1n << 128n) - 1n;
 
@@ -1024,6 +1025,7 @@ function saveFile(blob, name) {
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 
+// Address encoding and decoding: BV1 seeds, RGB payloads and hexadecimal pixels.
 const PREFIX = "BV1";
 const MAX_ADDRESS_INPUT = 2_000_000;
 const MAX_SEED_BYTES = 4000;
@@ -1279,6 +1281,7 @@ function neighborRecord(current, q, delta) {
   return rawRecord(adjacentRGB(base, delta), q, "Adjacent frame");
 }
 
+// UI and events: keep previews, tabs and navigation in sync.
 // Preview, Copy and TXT share one job for the displayed frame.
 let encodingJob = null;
 
@@ -1584,6 +1587,7 @@ $("addressFile").onchange = async (event) => {
     finish(token, errorMessage(error), true);
   }
 };
+// Export: copy the address or save the current frame as PNG or TXT.
 function exportAction(id, action) {
   const button = $(id);
   button.onclick = async () => {

@@ -19,6 +19,10 @@ A name is trimmed, normalized with Unicode NFKC and lowercased using English rul
 
 In a BV1 address, **L** means 64 × 64 and **H** means 512 × 512. **S** stores a UTF-8 seed, **R** stores RGB bytes in row order, and **Z** stores those same bytes compressed with DEFLATE. The payload uses unpadded Base64url. The gallery also accepts hexadecimal RGB, six digits per pixel.
 
+## How the code is organized
+
+[The single HTML file](./index.html) contains the styles, controls and JavaScript. The script starts with image generation and Canvas helpers, then handles address encoding and room state. The final sections connect the controls and export actions. The preview PNG is used only for documentation and link previews.
+
 Inspired by Jonathan Basile’s [Babel Image Archives](https://babelia.libraryofbabel.info/) and Jorge Luis Borges’s *The Library of Babel*.
 
 [MIT License](./LICENSE)
