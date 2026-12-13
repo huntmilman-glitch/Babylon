@@ -1,4 +1,27 @@
 <!doctype html>
+<!--
+MIT License
+
+Copyright (c) 2026 Babylon Gallery contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
 <html lang="en">
   <head>
     <meta charset="utf-8" />
@@ -32,10 +55,504 @@
     <meta name="referrer" content="no-referrer" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+      content="default-src 'none'; script-src 'sha256-gu18Q9NEfyAo0ZldK6QPOcRl8u6ebuaCHwaNW+wEYX4='; style-src 'sha256-o+HwsmY4e6VPQQF20K6pi7IkYbFitpTLiOCTtFWX8t4='; img-src 'self' blob: data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
     />
-    <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="./css/gallery.css" />
+    <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3QgeD0iMyIgeT0iMyIgd2lkdGg9IjU4IiBoZWlnaHQ9IjU4IiBmaWxsPSIjYjg4ODI5IiBzdHJva2U9IiM2OTQ0MmMiIHN0cm9rZS13aWR0aD0iMyIvPjxyZWN0IHg9IjkiIHk9IjkiIHdpZHRoPSI0NiIgaGVpZ2h0PSI0NiIgZmlsbD0iI2U2Y2U4NiIgc3Ryb2tlPSIjNjk0NDJjIi8+PHJlY3QgeD0iMTUiIHk9IjE1IiB3aWR0aD0iMzQiIGhlaWdodD0iMzQiIGZpbGw9IiMyNjI1MWYiLz48L3N2Zz4K" type="image/svg+xml" />
+    <style>
+:root {
+  color-scheme: light;
+  --bg: #eae5d9;
+  --ink: #26251f;
+  --line: #aaa294;
+  --paper: #f3eee3;
+  --accent: #69442c;
+  --red: #8c3027;
+  --control-height: 38px;
+  --gap: 6px;
+  --panel-width: 320px;
+  --content-width: 1120px;
+  --picture-width: 520px;
+  --font: Arial, sans-serif;
+  --control-border: #82796b;
+}
+
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 14px/1.45 var(--font);
+}
+
+main {
+  max-width: var(--content-width);
+  margin: auto;
+  padding: 20px 30px 24px;
+}
+.masthead {
+  margin: 0 0 24px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.masthead h1 {
+  font: 500 27px/1.15 var(--font);
+  letter-spacing: 0;
+  margin: 0;
+}
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, var(--panel-width)) minmax(0, 1fr);
+  gap: clamp(28px, 5vw, 68px);
+  align-items: start;
+}
+.panel {
+  min-width: 0;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  border-radius: 0;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+  background: transparent;
+  border: 1px solid var(--line);
+  padding: 8px 10px;
+  min-height: var(--control-height);
+}
+button.primary,
+button.active {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+}
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+.drop:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.quality,
+.tabs {
+  display: flex;
+}
+.quality button,
+.tabs button {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+}
+.quality small {
+  display: block;
+  font-size: 11px;
+  opacity: 0.85;
+}
+.quality button + button,
+.tabs button + button {
+  border-left: 0;
+}
+.tabs {
+  margin-bottom: 10px;
+}
+.tabs button {
+  font-size: 12px;
+  padding: 8px 3px;
+}
+.search-tools {
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+input,
+textarea {
+  width: 100%;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  padding: 10px 12px;
+  min-width: 0;
+}
+textarea {
+  resize: vertical;
+  min-height: 68px;
+  overflow-wrap: anywhere;
+}
+.actions {
+  display: flex;
+  gap: var(--gap);
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+.actions button {
+  flex: 1;
+}
+.name-row {
+  display: flex;
+  gap: var(--gap);
+}
+.name-row input {
+  flex: 1;
+  width: 0;
+}
+.name-row button {
+  flex: none;
+}
+
+.drop {
+  border: 1px dashed var(--line);
+  min-height: 90px;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding: 12px;
+  cursor: pointer;
+  background: var(--paper);
+}
+.drop.drag {
+  outline: 2px solid var(--accent);
+}
+.drop strong {
+  font: normal 14px var(--font);
+}
+[hidden] {
+  display: none !important;
+}
+
+.preview {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+.picture-frame {
+  position: relative;
+  box-sizing: border-box;
+  width: min(100%, var(--picture-width), max(1px, calc(100vh - 126px)));
+  width: min(100%, var(--picture-width), max(1px, calc(100dvh - 126px)));
+  padding: 24px;
+  background: linear-gradient(
+    135deg,
+    #6f5118 0%,
+    #b88829 10%,
+    #f0dd9a 20%,
+    #c49637 31%,
+    #845f1d 43%,
+    #d0a647 57%,
+    #f4e3aa 70%,
+    #bc8d31 82%,
+    #6f5118 100%
+  );
+  border: 1px solid #6e4f14;
+  overflow: hidden;
+}
+.picture-frame::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border: 2px solid rgba(255, 244, 211, 0.7);
+  outline: 1px solid #997025;
+  outline-offset: -5px;
+  background: linear-gradient(
+    90deg,
+    rgba(86, 61, 12, 0.12),
+    rgba(255, 241, 196, 0.12),
+    rgba(86, 61, 12, 0.12)
+  );
+  pointer-events: none;
+}
+.picture-frame::after {
+  content: "";
+  position: absolute;
+  inset: 15px;
+  border: 1px solid #826019;
+  outline: 1px solid rgba(255, 239, 189, 0.85);
+  outline-offset: 3px;
+  pointer-events: none;
+}
+.picture-frame canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  background: #000;
+  border: 1px solid #6a582d;
+}
+canvas.low {
+  image-rendering: pixelated;
+}
+
+.navigation {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) 42px;
+  gap: var(--gap);
+  margin-top: 10px;
+}
+.navigation button {
+  min-width: 0;
+  padding: 8px 4px;
+}
+.navigation .arrow {
+  display: grid;
+  place-items: center;
+  line-height: 1;
+}
+.navigation .arrow svg {
+  display: block;
+  pointer-events: none;
+}
+.result-controls {
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.address {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--line);
+  padding: 5px 6px 5px 9px;
+  background: var(--paper);
+}
+#addressPreview {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 12px;
+  color: #5e5a50;
+}
+.address button {
+  font-size: 12px;
+  padding: 5px 8px;
+  min-height: 29px;
+  white-space: nowrap;
+}
+.notice {
+  font-size: 13px;
+  color: var(--accent);
+  margin-top: 8px;
+  overflow-wrap: anywhere;
+}
+.notice:empty {
+  display: none;
+}
+.notice.error {
+  color: var(--red);
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+}
+
+@media (max-width: 720px) {
+  main {
+    padding: 16px;
+  }
+  .masthead {
+    margin-bottom: 18px;
+  }
+  .masthead h1 {
+    font-size: 26px;
+  }
+  .layout {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .search-tools,
+  .result-controls {
+    margin-top: 16px;
+    padding-top: 12px;
+  }
+  .picture-frame {
+    width: min(100%, var(--picture-width));
+    padding: 18px;
+  }
+}
+
+@media (min-width: 721px) and (max-height: 520px) {
+  main {
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+  .masthead {
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+  }
+  .masthead h1 {
+    font-size: 24px;
+  }
+  .picture-frame {
+    width: min(100%, 500px, max(1px, calc(100dvh - 88px)));
+    padding: 16px;
+  }
+  .search-tools,
+  .result-controls {
+    margin-top: 12px;
+    padding-top: 10px;
+  }
+}
+
+/* Interaction states; the original resting palette and geometry are retained. */
+.drop {
+  width: 100%;
+}
+.sr {
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+button,
+input,
+textarea,
+.address,
+.drop {
+  border-color: var(--control-border);
+}
+button.active,
+button.primary {
+  border-color: var(--ink);
+}
+@media (hover: hover) {
+  button:not(:disabled):hover {
+    box-shadow: inset 0 0 0 1px currentColor;
+  }
+}
+button:not(:disabled):active {
+  filter: brightness(0.92);
+}
+@media (prefers-reduced-motion: no-preference) {
+  button {
+    transition:
+      box-shadow 100ms ease,
+      filter 100ms ease;
+  }
+}
+@media (max-width: 720px) {
+  button {
+    min-height: 44px;
+  }
+  .address button {
+    min-height: 36px;
+  }
+  input,
+  textarea {
+    font-size: 16px;
+  }
+}
+@media (min-width: 721px) and (max-height: 240px) {
+  .picture-frame {
+    width: min(100%, 240px);
+  }
+}
+.noscript {
+  padding: 16px;
+}
+
+/* Compact information button and native accessible modal. */
+.info-controls {
+  margin-top: 16px;
+}
+.info-button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+}
+.info-button svg,
+.info-close svg {
+  flex: none;
+}
+.project-info {
+  width: min(520px, calc(100% - 32px));
+  max-width: none;
+  max-height: calc(100% - 32px);
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 22px 24px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--control-border);
+  box-shadow: 0 12px 40px rgba(38, 37, 31, 0.18);
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.project-info::backdrop {
+  background: rgba(38, 37, 31, 0.38);
+}
+.info-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.project-info h2 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 500;
+}
+.info-close {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  min-height: 38px;
+  padding: 0;
+  border-color: transparent;
+}
+.project-info p {
+  margin: 0 0 12px;
+}
+.project-info p:last-child {
+  margin-bottom: 0;
+}
+.project-info a {
+  color: var(--accent);
+  text-underline-offset: 3px;
+}
+.project-info a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+@media (max-width: 720px) {
+  .info-controls {
+    margin-top: 12px;
+  }
+  .project-info {
+    padding: 16px;
+  }
+  .info-close {
+    width: 44px;
+    min-height: 44px;
+  }
+}
+.drop small {
+  color: #5e5a50;
+  font-size: 12px;
+}
+#confirmation {
+  font-weight: 600;
+}
+</style>
   </head>
   <body>
     <main>
@@ -320,6 +837,803 @@
     <noscript>
       <p class="noscript">JavaScript must be enabled to use the gallery.</p>
     </noscript>
-    <script type="module" src="./js/app.js"></script>
+    <script>
+"use strict";
+(() => {
+const S = Object.freeze({ L: 64, H: 512 });
+
+const seedEncoder = new TextEncoder();
+const ROOM_MASK = (1n << 128n) - 1n;
+
+function normalized(value) {
+  return value.trim().normalize("NFKC").toLocaleLowerCase("en");
+}
+
+// BV1 compatibility: do not change the hash or PRNG without a new version.
+function seededRGB(seed, n) {
+  let h = 2166136261;
+  for (const b of seedEncoder.encode(seed))
+    h = Math.imul(h ^ b, 16777619) >>> 0;
+  const rgb = new Uint8Array(n * n * 3);
+  for (let i = 0; i < rgb.length; i++) {
+    h = (h + 0x6d2b79f5) | 0;
+    let t = Math.imul(h ^ (h >>> 15), 1 | h);
+    t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
+    rgb[i] = (t ^ (t >>> 14)) >>> 24;
+  }
+  return rgb;
+}
+
+function randomSeed() {
+  const words = crypto.getRandomValues(new Uint32Array(4));
+  return (
+    "random:" +
+    Array.from(words, (x) => x.toString(16).padStart(8, "0")).join("")
+  );
+}
+
+function adjacentSeed(seed, delta) {
+  if (!/^random:[0-9a-f]{32}$/.test(seed)) return null;
+  const id = (BigInt("0x" + seed.slice(7)) + BigInt(delta)) & ROOM_MASK;
+  return "random:" + id.toString(16).padStart(32, "0");
+}
+
+function adjacentRGB(source, delta) {
+  const rgb = source.slice();
+  // Add or subtract the repeating RGB stride as one big-endian integer.
+  const stride = [73, 113, 151];
+  let carry = 0;
+  for (let i = rgb.length - 1; i >= 0; i--) {
+    const step = stride[i % 3];
+    const value = rgb[i] + delta * step + carry;
+    rgb[i] = value & 255;
+    carry = Math.floor(value / 256);
+  }
+  return rgb;
+}
+
+const MAX_PHOTO_BYTES = 40 * 1024 * 1024;
+const MAX_PHOTO_PIXELS = 40_000_000;
+
+function canvas(n) {
+  const c = document.createElement("canvas");
+  c.width = c.height = n;
+  return c;
+}
+
+function context(c) {
+  const ctx = c.getContext("2d", { alpha: false });
+  if (!ctx) throw new Error("Canvas is unavailable in this browser");
+  return ctx;
+}
+
+function rgbToCanvas(rgb, n) {
+  const c = canvas(n),
+    x = context(c),
+    im = x.createImageData(n, n);
+  for (let i = 0, j = 0; i < rgb.length; i += 3, j += 4) {
+    im.data[j] = rgb[i];
+    im.data[j + 1] = rgb[i + 1];
+    im.data[j + 2] = rgb[i + 2];
+    im.data[j + 3] = 255;
+  }
+  x.putImageData(im, 0, 0);
+  return c;
+}
+
+function getRGB(c) {
+  const data = context(c).getImageData(0, 0, c.width, c.height).data;
+  const out = new Uint8Array(c.width * c.height * 3);
+  for (let i = 0, j = 0; i < data.length; i += 4, j += 3) {
+    out[j] = data[i];
+    out[j + 1] = data[i + 1];
+    out[j + 2] = data[i + 2];
+  }
+  return out;
+}
+
+function scale(c, n, smooth = true) {
+  const dest = canvas(n),
+    x = context(dest);
+  x.imageSmoothingEnabled = smooth;
+  x.imageSmoothingQuality = "high";
+  x.drawImage(c, 0, 0, n, n);
+  return dest;
+}
+
+function fit(img, n) {
+  const c = canvas(n),
+    x = context(c);
+  x.fillStyle = "#101010";
+  x.fillRect(0, 0, n, n);
+  const w = img.naturalWidth || img.width,
+    h = img.naturalHeight || img.height;
+  const ratio = Math.min(n / w, n / h);
+  const dw = Math.max(1, Math.round(w * ratio)),
+    dh = Math.max(1, Math.round(h * ratio));
+  x.imageSmoothingQuality = "high";
+  x.drawImage(img, Math.floor((n - dw) / 2), Math.floor((n - dh) / 2), dw, dh);
+  return c;
+}
+
+async function decodePhoto(file) {
+  if (!file.size) throw new Error("File is empty");
+  if (file.size > MAX_PHOTO_BYTES)
+    throw new Error("File exceeds the 40 MB limit");
+  const header = new Uint8Array(await file.slice(0, 12).arrayBuffer());
+  const matches = (bytes, offset = 0) =>
+    bytes.every((byte, i) => header[offset + i] === byte);
+  const isPNG = matches([137, 80, 78, 71, 13, 10, 26, 10]);
+  const isJPEG = matches([255, 216, 255]);
+  const isWebP = matches([82, 73, 70, 70]) && matches([87, 69, 66, 80], 8);
+  if (!isPNG && !isJPEG && !isWebP) {
+    throw new Error(
+      "Unsupported or damaged image. Choose a PNG, JPEG or WebP file.",
+    );
+  }
+  // Images are decoded only in an image context, never inserted as HTML.
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    img.src = url;
+    try {
+      await img.decode();
+    } catch {
+      throw new Error(
+        "Cannot decode this image. Try another PNG, JPEG or WebP file.",
+      );
+    }
+    if (!img.naturalWidth || !img.naturalHeight)
+      throw new Error("Image is empty");
+    if (img.naturalWidth * img.naturalHeight > MAX_PHOTO_PIXELS) {
+      throw new Error("Image exceeds 40 megapixels");
+    }
+    return { H: fit(img, S.H), L: fit(img, S.L) };
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+function png(c) {
+  return new Promise((resolve, reject) =>
+    c.toBlob((blob) => {
+      if (blob) resolve(blob);
+      else reject(new Error("Could not create PNG"));
+    }, "image/png"),
+  );
+}
+
+function saveFile(blob, name) {
+  const url = URL.createObjectURL(blob),
+    a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+const PREFIX = "BV1";
+const MAX_ADDRESS_INPUT = 2_000_000;
+const MAX_SEED_BYTES = 4000;
+const encoder = new TextEncoder();
+const decoder = new TextDecoder("utf-8", { fatal: true });
+
+function b64(bytes) {
+  if (bytes.toBase64)
+    return bytes.toBase64({ alphabet: "base64url", omitPadding: true });
+  let str = "";
+  for (let i = 0; i < bytes.length; i += 16384)
+    str += String.fromCharCode(...bytes.subarray(i, i + 16384));
+  return btoa(str).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+async function unb64(value) {
+  if (!/^[A-Za-z0-9_-]+$/.test(value) || value.length % 4 === 1)
+    throw new Error("Invalid address");
+  if (Uint8Array.fromBase64)
+    return Uint8Array.fromBase64(value, { alphabet: "base64url" });
+  const bytes = new Uint8Array(Math.floor((value.length * 3) / 4));
+  // Decode whole base64 quartets and yield between blocks on older engines.
+  for (let offset = 0; offset < value.length; offset += 65536) {
+    if (offset) await yieldToBrowser();
+    const block = value
+      .slice(offset, offset + 65536)
+      .replace(/-/g, "+")
+      .replace(/_/g, "/");
+    const binary = atob(block);
+    const start = (offset / 4) * 3;
+    for (let i = 0; i < binary.length; i++)
+      bytes[start + i] = binary.charCodeAt(i);
+  }
+  return bytes;
+}
+
+async function pack(rgb, signal) {
+  signal?.throwIfAborted();
+  // Only emit Z when this browser can also reopen it. R preserves all bytes.
+  if (!globalThis.CompressionStream || !globalThis.DecompressionStream)
+    return null;
+  try {
+    const compressed = new Blob([rgb])
+      .stream()
+      .pipeThrough(new CompressionStream("deflate"), { signal });
+    return new Uint8Array(await new Response(compressed).arrayBuffer());
+  } catch (error) {
+    if (error?.name === "AbortError") throw error;
+    if (signal?.aborted)
+      throw new DOMException("Encoding cancelled", "AbortError");
+    // Some browsers expose the constructor but reject deflate.
+    return null;
+  }
+}
+
+async function unpack(data, limit) {
+  if (!globalThis.DecompressionStream)
+    throw new Error("This browser does not support compressed addresses");
+  let inflater;
+  try {
+    inflater = new DecompressionStream("deflate");
+  } catch {
+    throw new Error("This browser cannot decompress deflate addresses");
+  }
+  const reader = new Blob([data]).stream().pipeThrough(inflater).getReader();
+  const result = new Uint8Array(limit);
+  let offset = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (offset + value.length > limit)
+        throw new Error("Address exceeds the image size");
+      result.set(value, offset);
+      offset += value.length;
+    }
+  } catch (error) {
+    try {
+      await reader.cancel();
+    } catch {
+      /* Original error takes precedence. */
+    }
+    if (error instanceof TypeError)
+      throw new Error("Invalid or truncated deflate data");
+    throw error;
+  } finally {
+    reader.releaseLock();
+  }
+  if (offset !== limit)
+    throw new Error("Image size does not match the address");
+  return result;
+}
+
+function encodeSeed(seed, q) {
+  const bytes = encoder.encode(seed);
+  if (bytes.length > MAX_SEED_BYTES) throw new Error("Name is too long");
+  return `${PREFIX}-${q}-S-${b64(bytes)}`;
+}
+
+async function encodeRGB(raw, q, signal) {
+  signal?.throwIfAborted();
+  if (raw.length !== S[q] ** 2 * 3)
+    throw new Error("Data size does not match the resolution");
+  if (!raw.some((v) => v !== 0)) return "0".repeat(raw.length * 2);
+  const packed = await pack(raw, signal);
+  signal?.throwIfAborted();
+  const use = packed && packed.length < raw.length;
+  const bytes = use ? packed : raw;
+  const prefix = `${PREFIX}-${q}-${use ? "Z" : "R"}-`;
+  if (bytes.toBase64 || bytes.length <= 98304) return prefix + b64(bytes);
+  // A multiple of three keeps base64 groups aligned between chunks.
+  const chunks = [];
+  for (let offset = 0; offset < bytes.length; offset += 98304) {
+    if (offset) await yieldToBrowser();
+    signal?.throwIfAborted();
+    chunks.push(b64(bytes.subarray(offset, offset + 98304)));
+  }
+  return prefix + chunks.join("");
+}
+
+async function decodeAddress(input) {
+  if (input.length > MAX_ADDRESS_INPUT) throw new Error("Address is too long");
+  const s = input.replace(/\s/g, "");
+  if (s.length > S.H ** 2 * 6) throw new Error("Address is too long");
+  const hexQ =
+    s.length === S.L ** 2 * 6 ? "L" : s.length === S.H ** 2 * 6 ? "H" : null;
+  if (hexQ && /^[0-9a-f]+$/i.test(s)) {
+    const rgb = Uint8Array.fromHex
+      ? Uint8Array.fromHex(s)
+      : new Uint8Array(s.length / 2);
+    if (!Uint8Array.fromHex) {
+      for (let i = 0; i < rgb.length; i++) {
+        if (i && i % 65536 === 0) await yieldToBrowser();
+        rgb[i] = parseInt(s.slice(i * 2, i * 2 + 2), 16);
+      }
+    }
+    return { q: hexQ, kind: "raw", rgb, address: s.toLowerCase() };
+  }
+  const match = /^BV1-([LH])-([SRZ])-([A-Za-z0-9_-]+)$/.exec(s);
+  if (!match) throw new Error("Expected a full hexadecimal or BV1 address");
+  const [, q, type, body] = match;
+  const length = S[q] ** 2 * 3;
+  if (type === "S" && body.length > Math.ceil((MAX_SEED_BYTES * 4) / 3))
+    throw new Error("Name is too long");
+  if (type === "Z") {
+    // zlib compressBound allows normal deflate overhead even for incompressible RGB.
+    const maxBytes =
+      length + (length >>> 12) + (length >>> 14) + (length >>> 25) + 13;
+    const byteCount = Math.floor((body.length * 3) / 4);
+    if (byteCount < 8 || byteCount > maxBytes) {
+      throw new Error("Invalid compressed address length for this resolution");
+    }
+  }
+  if (type === "R" && body.length !== (length / 3) * 4) {
+    throw new Error("Data size does not match the resolution");
+  }
+  const raw = await unb64(body);
+  if (type === "S") {
+    if (raw.length > MAX_SEED_BYTES) throw new Error("Name is too long");
+    let seed;
+    try {
+      seed = decoder.decode(raw);
+    } catch {
+      throw new Error("Invalid name encoding");
+    }
+    return { q, kind: "seed", seed, address: s };
+  }
+  let rgb;
+  try {
+    rgb = type === "Z" ? await unpack(raw, length) : raw;
+  } catch (error) {
+    throw new Error("Could not decode compressed address: " + error.message);
+  }
+  if (rgb.length !== length)
+    throw new Error("Data size does not match the resolution");
+  return { q, kind: "raw", rgb, address: s };
+}
+function yieldToBrowser() {
+  return new Promise((resolve) => setTimeout(resolve, 0));
+}
+
+function record(data) {
+  return { ...data, addresses: {} };
+}
+function seedRecord(name, seed) {
+  return record({ name, kind: "seed", seed });
+}
+function randomRecord() {
+  return seedRecord("Random room", randomSeed());
+}
+function photoRecord(images, name) {
+  return record({ name, kind: "photo", ...images });
+}
+function rawRecord(rgb, q, name = "Image from address") {
+  return record({
+    name,
+    kind: "raw",
+    native: q,
+    raw: rgb,
+    [q]: rgbToCanvas(rgb, S[q]),
+  });
+}
+
+function firstRecord() {
+  const rec = rawRecord(new Uint8Array(S.H ** 2 * 3), "H", "First room");
+  rec.addresses.L = "0".repeat(S.L ** 2 * 6);
+  rec.addresses.H = "0".repeat(S.H ** 2 * 6);
+  return rec;
+}
+
+function getCanvas(rec, q) {
+  if (rec[q]) return rec[q];
+  if (rec.kind === "seed") {
+    if (!rec.H) rec.H = rgbToCanvas(seededRGB(rec.seed, S.H), S.H);
+    return q === "H" ? rec.H : (rec.L = scale(rec.H, S.L, false));
+  }
+  return (rec[q] = scale(rec[rec.native], S[q], q === "L"));
+}
+async function encodeFrame(rec, q, signal) {
+  if (q === "H") await yieldToBrowser();
+  signal.throwIfAborted();
+  const raw = rec.native === q && rec.raw ? rec.raw : getRGB(getCanvas(rec, q));
+  const address = await encodeRGB(raw, q, signal);
+  signal.throwIfAborted();
+  rec.addresses[q] = address;
+  return address;
+}
+async function openRecord(input) {
+  const data = await decodeAddress(input);
+  const rec =
+    data.kind === "seed"
+      ? seedRecord(
+          data.seed.startsWith("name:")
+            ? data.seed.slice(5)
+            : /^random:[0-9a-f]{32}$/.test(data.seed)
+              ? "Random room"
+              : "Image from address",
+          data.seed,
+        )
+      : rawRecord(data.rgb, data.q);
+  rec.addresses[data.q] = data.address;
+  return { rec, q: data.q };
+}
+
+function neighborRecord(current, q, delta) {
+  const next =
+    current.kind === "seed" ? adjacentSeed(current.seed, delta) : null;
+  if (next) return seedRecord("Random room", next);
+  const base =
+    current.native === q && current.raw
+      ? current.raw
+      : getRGB(getCanvas(current, q));
+  return rawRecord(adjacentRGB(base, delta), q, "Adjacent frame");
+}
+
+// Preview, Copy and TXT share one job for the displayed frame.
+let encodingJob = null;
+
+function clearEncoding() {
+  if (!encodingJob) return;
+  clearTimeout(encodingJob.timer);
+  $("encoding").textContent = "";
+  encodingJob = null;
+}
+async function getAddress(rec, q) {
+  if (rec !== current || q !== quality)
+    throw new DOMException("Frame changed", "AbortError");
+  if (rec.addresses[q]) return rec.addresses[q];
+  if (rec.kind === "seed") {
+    rec.addresses[q] = encodeSeed(rec.seed, q);
+    return rec.addresses[q];
+  }
+  if (encodingJob) return encodingJob.task;
+
+  const controller = new AbortController();
+  const job = { controller, timer: null };
+  encodingJob = job;
+  if (q === "H") {
+    job.timer = setTimeout(() => {
+      if (encodingJob === job) $("encoding").textContent = "Encoding address…";
+    }, 100);
+  }
+  job.task = encodeFrame(rec, q, controller.signal).finally(() => {
+    if (encodingJob === job) clearEncoding();
+  });
+  return job.task;
+}
+const $ = (id) => document.getElementById(id);
+$("addressInput").maxLength = MAX_ADDRESS_INPUT;
+const infoDialog = $("projectInfo");
+const infoButton = $("openInfo");
+infoButton.addEventListener("click", () => {
+  if (!infoDialog.open) infoDialog.showModal();
+});
+$("closeInfo").addEventListener("click", () => infoDialog.close());
+infoDialog.addEventListener("close", () => infoButton.focus());
+const view = $("view");
+const ctx = context(view);
+let quality = "L",
+  current = null,
+  operation = 0,
+  display = 0,
+  idle = null;
+let busy = false;
+
+let confirmationTimer;
+function confirmExport(message = "") {
+  clearTimeout(confirmationTimer);
+  $("confirmation").textContent = message;
+  if (message) confirmationTimer = setTimeout(() => confirmExport(), 3500);
+}
+function status(message = "", error = false) {
+  confirmExport();
+  $("status").textContent = message;
+  $("status").classList.toggle("error", error);
+}
+function start(message = "") {
+  const token = ++operation;
+  busy = Boolean(message);
+  status(message);
+  return token;
+}
+function finish(token, message = "", error = false) {
+  if (token !== operation) return;
+  busy = false;
+  status(message, error);
+}
+function errorMessage(error) {
+  return error instanceof Error ? error.message : "Unknown error";
+}
+function cancelPreview() {
+  if (!idle) return;
+  if (idle.kind === "idle") cancelIdleCallback(idle.id);
+  else clearTimeout(idle.id);
+  idle = null;
+}
+function render() {
+  if (!current) return;
+  const token = ++display,
+    rec = current,
+    q = quality,
+    n = S[q];
+  if (view.width !== n || view.height !== n) view.width = view.height = n;
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(getCanvas(rec, q), 0, 0);
+  view.classList.toggle("low", q === "L");
+  view.setAttribute("aria-label", `${rec.name}, ${n} × ${n}`);
+  $("resultName").textContent = rec.name;
+  cancelPreview();
+  encodingJob?.controller.abort();
+  clearEncoding();
+  confirmExport();
+  const preview = $("addressPreview");
+  function update() {
+    idle = null;
+    if (token !== display) return;
+    getAddress(rec, q)
+      .then((address) => {
+        if (token === display)
+          preview.textContent =
+            address.length > 100 ? address.slice(0, 100) + "…" : address;
+      })
+      .catch((error) => {
+        if (token !== display) return;
+        preview.textContent =
+          error?.name === "AbortError" ? "Encoding cancelled" : "Address error";
+      });
+  }
+  if (rec.kind === "seed" || rec.addresses[q]) {
+    preview.textContent = "";
+    update();
+  } else {
+    preview.textContent = `${PREFIX}-${q}…`;
+    idle = globalThis.requestIdleCallback
+      ? { kind: "idle", id: requestIdleCallback(update, { timeout: 350 }) }
+      : { kind: "timer", id: setTimeout(update, 40) };
+  }
+}
+function show(rec, q = quality) {
+  current = rec;
+  quality = q;
+  for (const k of ["L", "H"]) {
+    const button = $(k === "L" ? "ql" : "qh");
+    button.classList.toggle("active", k === q);
+    button.setAttribute("aria-pressed", String(k === q));
+  }
+  render();
+}
+const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+function tab(name, cancel = true) {
+  if (cancel) start();
+  for (const button of tabs) {
+    const active = button.dataset.tab === name;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-selected", String(active));
+    button.tabIndex = active ? 0 : -1;
+  }
+  for (const [id, key] of [
+    ["nameForm", "name"],
+    ["photoForm", "photo"],
+    ["addressForm", "address"],
+  ]) {
+    $(id).hidden = key !== name;
+  }
+}
+document
+  .querySelector('[role="tablist"]')
+  .addEventListener("keydown", (event) => {
+    if (
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.isComposing
+    )
+      return;
+    const index = tabs.indexOf(event.target);
+    if (index < 0) return;
+    const destinations = {
+      ArrowLeft: (index + tabs.length - 1) % tabs.length,
+      ArrowRight: (index + 1) % tabs.length,
+      Home: 0,
+      End: tabs.length - 1,
+    };
+    const next = tabs[destinations[event.key]];
+    if (!next) return;
+    event.preventDefault();
+    tab(next.dataset.tab);
+    next.focus();
+  });
+function changeQuality(q) {
+  // A quality choice is an explicit new action; an older import must not overwrite it.
+  start();
+  if (q !== quality) show(current, q);
+}
+$("ql").onclick = () => changeQuality("L");
+$("qh").onclick = () => changeQuality("H");
+for (const button of tabs) button.onclick = () => tab(button.dataset.tab);
+$("nameForm").querySelector("form").onsubmit = (event) => {
+  event.preventDefault();
+  const token = start(),
+    name = $("nameInput").value.trim();
+  if (!name) return finish(token, "Enter a name", true);
+  const rec = seedRecord(name, "name:" + normalized(name));
+  try {
+    rec.addresses[quality] = encodeSeed(rec.seed, quality);
+  } catch (error) {
+    return finish(token, errorMessage(error), true);
+  }
+  show(rec);
+};
+$("newRandom").onclick = () => {
+  start();
+  show(randomRecord());
+};
+function neighbor(delta) {
+  start();
+  show(neighborRecord(current, quality, delta));
+}
+$("prevImage").onclick = () => neighbor(-1);
+$("nextImage").onclick = () => neighbor(1);
+document.addEventListener("keydown", (event) => {
+  if (event.target.closest?.('[role="tablist"]')) return;
+  if (
+    infoDialog.open ||
+    event.defaultPrevented ||
+    event.altKey ||
+    event.ctrlKey ||
+    event.metaKey ||
+    event.shiftKey ||
+    event.isComposing ||
+    event.target.closest?.("input,textarea,select,[contenteditable=true]")
+  )
+    return;
+  if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+    event.preventDefault();
+    neighbor(event.key === "ArrowLeft" ? -1 : 1);
+  }
+});
+async function handlePhoto(file) {
+  if (!file) return;
+  tab("photo", false);
+  const token = start("Loading image…");
+  try {
+    const images = await decodePhoto(file);
+    if (token !== operation) return;
+    show(photoRecord(images, file.name || "Pasted photo"));
+    finish(token);
+  } catch (error) {
+    finish(token, errorMessage(error), true);
+  }
+}
+$("file").onchange = (event) => {
+  const file = event.target.files[0];
+  event.target.value = "";
+  void handlePhoto(file);
+};
+// Prevent file navigation without stopping events from reaching the upload zone.
+for (const name of ["dragover", "drop"]) {
+  document.addEventListener(name, (event) => {
+    if (event.dataTransfer?.types.includes("Files")) event.preventDefault();
+  });
+}
+
+const drop = $("drop");
+drop.onclick = () => $("file").click();
+for (const name of ["dragenter", "dragover"])
+  drop.addEventListener(name, (event) => {
+    event.preventDefault();
+    drop.classList.add("drag");
+  });
+for (const name of ["dragleave", "drop"])
+  drop.addEventListener(name, (event) => {
+    event.preventDefault();
+    drop.classList.remove("drag");
+  });
+drop.addEventListener(
+  "drop",
+  (event) => void handlePhoto(event.dataTransfer.files[0]),
+);
+document.addEventListener("paste", (event) => {
+  if (infoDialog.open) return;
+  const files = Array.from(event.clipboardData?.files || []);
+  const file = files.find((item) => item.type.startsWith("image/")) || files[0];
+  if (file) {
+    event.preventDefault();
+    void handlePhoto(file);
+  }
+});
+async function openAddress(input, token = start("Reading address…")) {
+  try {
+    const { rec, q } = await openRecord(input);
+    if (token !== operation) return;
+    show(rec, q);
+    finish(token);
+  } catch (error) {
+    finish(token, errorMessage(error), true);
+  }
+}
+$("addressForm").querySelector("form").onsubmit = (event) => {
+  event.preventDefault();
+  void openAddress($("addressInput").value);
+};
+$("importAddress").onclick = () => $("addressFile").click();
+$("addressFile").onchange = async (event) => {
+  const file = event.target.files[0];
+  event.target.value = "";
+  if (!file) return;
+  const token = start("Reading file…");
+  if (file.size > MAX_ADDRESS_INPUT)
+    return finish(token, "Address file is too large", true);
+  try {
+    const input = await file.text();
+    if (token !== operation) return;
+    $("addressInput").value = input;
+    await openAddress(input, token);
+  } catch (error) {
+    finish(token, errorMessage(error), true);
+  }
+};
+function exportAction(id, action) {
+  const button = $(id);
+  button.onclick = async () => {
+    const rec = current,
+      q = quality,
+      token = operation,
+      shown = display;
+    if (button.disabled || !rec || busy) return;
+    button.disabled = true;
+    button.setAttribute("aria-busy", "true");
+    try {
+      await action(
+        rec,
+        q,
+        () => token === operation && shown === display && !busy,
+      );
+    } catch (error) {
+      if (
+        error?.name !== "AbortError" &&
+        token === operation &&
+        shown === display &&
+        !busy
+      ) {
+        status(errorMessage(error), true);
+      }
+    } finally {
+      button.disabled = false;
+      button.removeAttribute("aria-busy");
+    }
+  };
+}
+exportAction("copyAddress", async (rec, q, isCurrent) => {
+  const address = await getAddress(rec, q);
+  try {
+    if (!isCurrent()) return;
+    await navigator.clipboard.writeText(address);
+    if (isCurrent()) confirmExport("Address copied");
+  } catch {
+    if (!isCurrent()) return;
+    tab("address", false);
+    $("addressInput").value = address;
+    $("addressInput").focus();
+    $("addressInput").select();
+    status("Copy the selected address manually or download the TXT file");
+  }
+});
+exportAction("downloadImage", async (rec, q, isCurrent) => {
+  saveFile(await png(getCanvas(rec, q)), `babel-${q}-${S[q]}.png`);
+  if (isCurrent()) confirmExport("PNG download started");
+});
+exportAction("downloadAddress", async (rec, q, isCurrent) => {
+  const address = await getAddress(rec, q);
+  saveFile(
+    new Blob([address], { type: "text/plain;charset=utf-8" }),
+    `babel-${q}-address.txt`,
+  );
+  if (isCurrent()) confirmExport("TXT download started");
+});
+show(firstRecord());
+})();
+</script>
   </body>
 </html>
