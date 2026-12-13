@@ -2,7 +2,7 @@
 <!--
 MIT License
 
-Copyright (c) 2026 Babylon Gallery contributors
+Copyright (c) 2026 HuntMilman
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -43,7 +43,13 @@ SOFTWARE.
       content="https://huntmilman-glitch.github.io/Babylon/"
     />
     <meta property="og:site_name" content="Babylon Gallery" />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content="https://huntmilman-glitch.github.io/Babylon/assets/preview.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="A mountain lake and its image address in Babylon Gallery" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://huntmilman-glitch.github.io/Babylon/assets/preview.png" />
+    <meta name="twitter:image:alt" content="A mountain lake and its image address in Babylon Gallery" />
     <meta name="twitter:title" content="Babylon Gallery" />
     <meta
       name="twitter:description"
@@ -55,7 +61,7 @@ SOFTWARE.
     <meta name="referrer" content="no-referrer" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'sha256-gu18Q9NEfyAo0ZldK6QPOcRl8u6ebuaCHwaNW+wEYX4='; style-src 'sha256-o+HwsmY4e6VPQQF20K6pi7IkYbFitpTLiOCTtFWX8t4='; img-src 'self' blob: data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+      content="default-src 'none'; script-src 'sha256-6gcSsregQ+2kk9N7XuLmPtTW/Z/r3eg6jwS1MyXsKuM='; style-src 'sha256-31fIiczVK2ZqzCyO6jW98eoukc+wAKRZZ6QXnI1qX6Y='; img-src 'self' blob: data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
     />
     <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3QgeD0iMyIgeT0iMyIgd2lkdGg9IjU4IiBoZWlnaHQ9IjU4IiBmaWxsPSIjYjg4ODI5IiBzdHJva2U9IiM2OTQ0MmMiIHN0cm9rZS13aWR0aD0iMyIvPjxyZWN0IHg9IjkiIHk9IjkiIHdpZHRoPSI0NiIgaGVpZ2h0PSI0NiIgZmlsbD0iI2U2Y2U4NiIgc3Ryb2tlPSIjNjk0NDJjIi8+PHJlY3QgeD0iMTUiIHk9IjE1IiB3aWR0aD0iMzQiIGhlaWdodD0iMzQiIGZpbGw9IiMyNjI1MWYiLz48L3N2Zz4K" type="image/svg+xml" />
     <style>
@@ -92,6 +98,10 @@ main {
   padding: 20px 30px 24px;
 }
 .masthead {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px 24px;
   margin: 0 0 24px;
   padding-bottom: 12px;
   border-bottom: 1px solid var(--line);
@@ -558,6 +568,7 @@ button:not(:disabled):active {
     <main>
       <header class="masthead">
         <h1>Babylon Gallery</h1>
+        <span>Turn a photo into a text address that recreates its pixels in your browser.</span>
       </header>
       <div class="layout">
         <section class="panel" aria-label="Controls">
@@ -621,23 +632,23 @@ button:not(:disabled):active {
           <div class="search-tools">
             <div class="tabs" role="tablist" aria-label="Search method">
               <button
-                class="active"
                 id="nameTab"
                 data-tab="name"
                 role="tab"
-                aria-selected="true"
+                aria-selected="false"
                 aria-controls="nameForm"
-                tabindex="0"
+                tabindex="-1"
               >
                 By name
               </button>
               <button
+                class="active"
                 id="photoTab"
                 data-tab="photo"
                 role="tab"
-                aria-selected="false"
+                aria-selected="true"
                 aria-controls="photoForm"
-                tabindex="-1"
+                tabindex="0"
               >
                 By photo
               </button>
@@ -652,7 +663,7 @@ button:not(:disabled):active {
                 By address
               </button>
             </div>
-            <div id="nameForm" role="tabpanel" aria-labelledby="nameTab">
+            <div id="nameForm" role="tabpanel" aria-labelledby="nameTab" hidden>
               <form>
                 <label class="sr" for="nameInput">Name</label>
                 <div class="name-row">
@@ -670,7 +681,6 @@ button:not(:disabled):active {
               id="photoForm"
               role="tabpanel"
               aria-labelledby="photoTab"
-              hidden
             >
               <button type="button" class="drop" id="drop">
                 <strong>Choose or drop a photo</strong>
@@ -842,6 +852,7 @@ button:not(:disabled):active {
 (() => {
 const S = Object.freeze({ L: 64, H: 512 });
 
+// Image generation: turn seeds into pixels and move between frames.
 const seedEncoder = new TextEncoder();
 const ROOM_MASK = (1n << 128n) - 1n;
 
@@ -1014,6 +1025,7 @@ function saveFile(blob, name) {
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 
+// Address encoding and decoding: BV1 seeds, RGB payloads and hexadecimal pixels.
 const PREFIX = "BV1";
 const MAX_ADDRESS_INPUT = 2_000_000;
 const MAX_SEED_BYTES = 4000;
@@ -1269,6 +1281,7 @@ function neighborRecord(current, q, delta) {
   return rawRecord(adjacentRGB(base, delta), q, "Adjacent frame");
 }
 
+// UI and events: keep previews, tabs and navigation in sync.
 // Preview, Copy and TXT share one job for the displayed frame.
 let encodingJob = null;
 
@@ -1574,6 +1587,7 @@ $("addressFile").onchange = async (event) => {
     finish(token, errorMessage(error), true);
   }
 };
+// Export: copy the address or save the current frame as PNG or TXT.
 function exportAction(id, action) {
   const button = $(id);
   button.onclick = async () => {
