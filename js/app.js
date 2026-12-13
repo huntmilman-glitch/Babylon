@@ -175,6 +175,13 @@ $("file").onchange = (event) => {
   event.target.value = "";
   void handlePhoto(file);
 };
+// Prevent file navigation without stopping events from reaching the upload zone.
+for (const name of ["dragover", "drop"]) {
+  document.addEventListener(name, (event) => {
+    if (event.dataTransfer?.types.includes("Files")) event.preventDefault();
+  });
+}
+
 const drop = $("drop");
 drop.onclick = () => $("file").click();
 for (const name of ["dragenter", "dragover"])

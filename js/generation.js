@@ -2,7 +2,7 @@ const seedEncoder = new TextEncoder();
 const ROOM_MASK = (1n << 128n) - 1n;
 
 export function normalized(value) {
-  return value.trim().normalize("NFKC").toLocaleLowerCase("ru");
+  return value.trim().normalize("NFKC").toLocaleLowerCase("en");
 }
 
 // BV1 compatibility: do not change the hash or PRNG without a new version.

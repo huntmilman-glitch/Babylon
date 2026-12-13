@@ -84,5 +84,6 @@ export function neighborRecord(current, q, delta) {
     current.native === q && current.raw
       ? current.raw
       : getRGB(getCanvas(current, q));
+  // Photo neighbors keep the generic 'Random room' label because their pixels differ from the source file.
   return rawRecord(adjacentRGB(base, delta), q, "Random room");
 }
